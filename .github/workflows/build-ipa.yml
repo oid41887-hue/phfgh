@@ -1,0 +1,158 @@
+name: Build Safe IPA
+
+
+
+on:
+
+  push:
+  
+    branches:
+    
+      - safe-ipa-build
+      
+  workflow_dispatch:
+  
+
+
+permissions:
+
+  contents: read
+  
+
+
+jobs:
+
+  build:
+  
+    runs-on: macos-26
+    
+    steps:
+    
+      - name: Check out safe demo source
+      
+        uses: actions/checkout@v4
+        
+
+
+      - name: Install XcodeGen
+      
+        run: |
+        
+          if ! command -v xcodegen >/dev/null 2>&1; then
+          
+            brew install xcodegen
+            
+          fi
+          
+          xcodegen --version
+          
+
+
+      - name: Verify source has no embedded network or file modification APIs
+      
+        run: |
+        
+          set -euo pipefail
+          
+          if grep -R -n -E 'URLSession|URLRequest|NWConnection|WKWebView|moveItem|copyItem|removeItem|createFile' SafeIPA; then
+          
+            echo "Unexpected networking, embedded web, or file modification API found."
+            
+            exit 1
+            
+          fi
+          
+
+
+      - name: Generate Xcode project
+      
+        run: xcodegen generate --spec project.yml
+        
+
+
+      - name: Build unsigned iOS archive
+      
+        run: |
+        
+          set -euo pipefail
+          
+          xcodebuild -project SafeIPA.xcodeproj -scheme SafeIPA -sdk iphoneos -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/SafeIPA.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          
+
+
+      - name: Package IPA
+      
+        run: |
+        
+          set -euo pipefail
+          
+          APP=$(find "$RUNNER_TEMP/SafeIPA.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)
+          
+          test -n "$APP"
+          
+          mkdir -p dist/Payload
+          
+          cp -R "$APP" dist/Payload/
+          
+          (cd dist && zip -qry SafeIPA.ipa Payload)
+          
+          test -s dist/SafeIPA.ipa
+          
+
+
+      - name: Upload IPA artifact only
+      
+        uses: actions/upload-artifact@v4
+        
+        with:
+        
+          name: SafeIPA-unsigned
+          
+          path: dist/SafeIPA.ipa
+          
+          if-no-files-found: error
+          
+          retention-days: 7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
