@@ -1,5 +1,9 @@
-# Safe IPA Demo
+# Safe IPA
 
-This branch contains a minimal, local-only iOS demonstration app. It does not include the original project source or its exploit, sandbox escape, patching, cross-app data access, remote API, or remote code-download features.
 
-The `Build Safe IPA` GitHub Actions workflow runs manually on a macOS runner, builds an **unsigned** IPA, and uploads only that IPA as a temporary Actions artifact. It does not create a GitHub Release. Installing the IPA requires signing it separately with an appropriate certificate and provisioning profile.
+
+Esta branch contém um app iOS mínimo cuja tela exibe somente o link clicável `https://github.com/nesrak1/UABEANext`. Ao tocar, o link abre o repositório público no navegador.
+
+
+
+O app não baixa nem incorpora o código do UABEANext, não importa arquivos Unity e não modifica jogos, outros apps ou dados. O workflow `Build Safe IPA` compila um IPA **não assinado** e publica somente o IPA como artefato temporário do GitHub Actions por 7 dias. Nenhum GitHub Release é criado. Para instalar, é necessário assinar o IPA separadamente com certificado e provisioning profile apropriados.
